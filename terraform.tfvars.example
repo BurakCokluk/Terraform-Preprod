@@ -1,0 +1,47 @@
+# ==================== REQUIRED VARIABLES ====================
+# Copy this file to terraform.tfvars and fill in your actual values
+
+# GCP Project ID (REQUIRED)
+project_id = "your-gcp-project-id"
+
+# Region (optional, defaults to europe-west4)
+region = "europe-west4"
+
+# SSH Configuration (REQUIRED)
+# Generate SSH key: ssh-keygen -t rsa -b 4096 -f ~/.ssh/id_rsa
+# Get public key: cat ~/.ssh/id_rsa.pub
+ssh_user      = "ubuntu"
+ssh_public_key = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQD... your_public_key_here"
+
+# Grafana Google OAuth Configuration (REQUIRED)
+# See DEPLOYMENT.md for instructions on how to generate these
+grafana_google_client_id     = "YOUR_GOOGLE_OAUTH_CLIENT_ID_HERE.apps.googleusercontent.com"
+grafana_google_client_secret = "YOUR_GOOGLE_OAUTH_CLIENT_SECRET_HERE"
+
+# ==================== OPTIONAL VARIABLES ====================
+
+# Environment tags
+environment = "preprod"
+
+# Machine types (defaults are provided, can be customized)
+nginx_machine_type      = "e2-micro"
+app_machine_type        = "e2-medium"
+monitoring_machine_type = "e2-medium"
+
+# Image family (Ubuntu LTS, defaults to ubuntu-2204-lts)
+image_family = "ubuntu-2204-lts"
+
+# VPC Configuration (defaults provided)
+vpc_name           = "vpc-preprod"
+public_subnet_name = "subnet-public"
+public_subnet_cidr = "10.0.1.0/24"
+private_subnet_name = "subnet-private"
+private_subnet_cidr = "10.0.2.0/24"
+
+# Common tags
+common_tags = {
+  Environment = "preprod"
+  ManagedBy   = "Terraform"
+  Project     = "GCP-PreProd"
+  CostCenter  = "Engineering"
+}

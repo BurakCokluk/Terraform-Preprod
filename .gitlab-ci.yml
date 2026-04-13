@@ -1,0 +1,136 @@
+stages:
+  - validate
+  - plan
+  - apply
+
+variables:
+  TF_ROOT: "${CI_PROJECT_DIR}"
+  TF_VERSION: "1.5.0"
+
+cache:
+  paths:
+    - ${TF_ROOT}/.terraform
+
+before_script:
+  - cd ${TF_ROOT}
+  - apt-get update -qq && apt-get install -y curl unzip
+  - curl -fsSL https://apt.releases.hashicorp.com/gpg | apt-key add -
+  - apt-get update -qq && apt-get install -y terraform=${TF_VERSION}
+  - terraform version
+
+# Validate Terraform configuration
+validate:
+  stage: validate
+  script:
+    - terraform init -backend=false
+    - terraform validate
+  only:
+    - merge_requests
+    - main
+    - develop
+  artifacts:
+    reports:
+      dotenv: build.env
+    expire_in: 1 day
+
+# Format check
+fmt-check:
+  stage: validate
+  script:
+    - terraform fmt -check -recursive ${TF_ROOT}
+  allow_failure: true
+  only:
+    - merge_requests
+    - main
+    - develop
+
+# Terraform Plan
+plan:
+  stage: plan
+  script:
+    - terraform init
+    - terraform plan -out=tfplan
+  artifacts:
+    paths:
+      - ${TF_ROOT}/tfplan
+      - ${TF_ROOT}/.terraform
+    expire_in: 7 days
+  only:
+    - merge_requests
+    - main
+    - develop
+
+# Show plan details
+plan:details:
+  stage: plan
+  script:
+    - terraform init
+    - terraform plan -json > plan.json
+    - terraform plan
+  artifacts:
+    paths:
+      - ${TF_ROOT}/plan.json
+    expire_in: 7 days
+  allow_failure: true
+  only:
+    - merge_requests
+    - main
+    - develop
+
+# Terraform Apply - Manual Approval Required
+apply:
+  stage: apply
+  environment:
+    name: preprod
+    action: prepare
+  script:
+    - terraform init
+    - terraform apply -auto-approve tfplan || terraform apply -auto-approve
+  artifacts:
+    paths:
+      - ${TF_ROOT}/terraform.tfstate
+      - ${TF_ROOT}/terraform.tfstate.backup
+    expire_in: 30 days
+  when: manual
+  only:
+    - main
+  tags:
+    - gke
+
+# Terraform Destroy - Manual Approval
+destroy:
+  stage: apply
+  environment:
+    name: preprod
+    action: stop
+  script:
+    - terraform init
+    - terraform destroy -auto-approve
+  artifacts:
+    paths:
+      - ${TF_ROOT}/terraform.tfstate
+      - ${TF_ROOT}/terraform.tfstate.backup
+    expire_in: 30 days
+  when: manual
+  only:
+    - main
+  tags:
+    - gke
+
+# Print Terraform Outputs
+outputs:
+  stage: apply
+  script:
+    - terraform init
+    - echo "========== Terraform Outputs =========="
+    - terraform output -json | jq .
+    - echo "========================================"
+  artifacts:
+    paths:
+      - ${TF_ROOT}/terraform.tfstate
+    expire_in: 1 day
+  only:
+    - main
+  when: on_success
+  allow_failure: true
+

@@ -1,0 +1,55 @@
+# Terraform files
+.terraform/
+.terraform.lock.hcl
+terraform.tfstate
+terraform.tfstate.backup
+*.tfstate
+*.tfstate.*
+
+# Variable values (SENSITIVE - DO NOT COMMIT)
+terraform.tfvars
+!terraform.tfvars.example
+
+# SSH Keys
+.ssh/
+*.pem
+*.pub
+id_rsa*
+
+# Service Account Keys
+*-sa-key.json
+*-credentials.json
+service-account-key.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# OS
+Thumbs.db
+.env
+.env.local
+
+# Logs
+*.log
+logs/
+
+# Binaries
+terraform
+terraform.exe
+
+# Build outputs
+dist/
+build/
+
+# GitLab CI
+.gitlab-ci.yml.bak
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
